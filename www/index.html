@@ -1,0 +1,752 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ray Services - Lead Management</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --primary:#1a56db;--primary-dark:#0f3b9e;--primary-light:#dbeafe;--primary-glow:rgba(26,86,219,.25);
+  --secondary:#f59e0b;--success:#059669;--danger:#ef4444;--info:#06b6d4;
+  --surface:#f0f2f6;--card-bg:#ffffff;--nav-bg:rgba(255,255,255,.88);
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --radius:20px;--radius-sm:12px;--radius-xs:8px;--nav-height:72px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 1px 3px rgba(0,0,0,.06);
+  --shadow:0 2px 8px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.1),0 16px 48px rgba(0,0,0,.08);
+  --shadow-glow:0 4px 20px var(--primary-glow);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text);padding-bottom:calc(var(--nav-height)+24px);min-height:100vh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* ===== SUBTLE BG PATTERN ===== */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 50%,rgba(26,86,219,.03) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(5,150,105,.03) 0%,transparent 50%),radial-gradient(circle at 50% 80%,rgba(245,158,11,.03) 0%,transparent 50%);pointer-events:none;z-index:0}
+.page{position:relative;z-index:1}
+
+/* ===== HEADER ===== */
+.header{background:linear-gradient(145deg,#1a4db8,#0e2d6e);color:white;padding:16px 20px;padding-top:calc(18px + env(safe-area-inset-top));position:sticky;top:0;z-index:100;text-align:center;overflow:hidden}
+.header::before{content:'';position:absolute;top:-60%;right:-20%;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.header::after{content:'';position:absolute;bottom:-40%;left:-10%;width:200px;height:200px;border-radius:50%;background:rgba(245,158,11,.06);pointer-events:none}
+.header-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px;position:relative;z-index:1}
+.header-logo img,.header-logo svg{width:38px;height:38px;flex-shrink:0;border-radius:10px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.2))}
+.header h1{font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-.5px;background:linear-gradient(135deg,#fff,rgba(255,255,255,.85));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{font-size:10px;opacity:.7;letter-spacing:2px;text-transform:uppercase;font-weight:600;position:relative;z-index:1}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-height);background:var(--nav-bg);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);display:flex;box-shadow:0 -1px 0 rgba(0,0,0,.06);z-index:200;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid rgba(255,255,255,.5)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;color:var(--text-3);cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);border:none;background:none;padding:4px 2px;position:relative}
+.nav-item.active{color:var(--primary)}.nav-item svg{width:24px;height:24px;transition:all .3s cubic-bezier(.34,1.56,.64,1)}.nav-item.active svg{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 2px 8px var(--primary-glow))}.nav-item span{font-weight:600;letter-spacing:.2px;font-size:9px;margin-top:1px;transition:all .3s}.nav-item.active span{font-weight:700;letter-spacing:.3px}
+
+/* ===== PAGE TRANSITIONS ===== */
+.page{padding:18px;display:none;animation:pageIn .45s cubic-bezier(.22,1,.36,1)}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ===== CARD ===== */
+.card{background:var(--card-bg);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid rgba(255,255,255,.6);transition:transform .25s ease,box-shadow .35s ease}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-header h3{font-size:12px;color:var(--text-2);font-weight:700;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);padding:20px 16px;box-shadow:var(--shadow);text-align:center;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.6)}
+.stat-card:active{transform:scale(.93)}
+.stat-card .bg-icon{position:absolute;right:-8px;bottom:-8px;font-size:56px;opacity:.06;pointer-events:none;transform:rotate(-8deg)}
+.stat-card .stat-inner{position:relative;z-index:1}
+.stat-card .icon{font-size:24px;margin-bottom:8px;display:block}
+.stat-card .value{font-size:32px;font-weight:900;color:var(--text);line-height:1;letter-spacing:-1px}
+.stat-card .label{font-size:11px;color:var(--text-2);margin-top:6px;font-weight:600;letter-spacing:.4px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:var(--radius-sm);border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);text-decoration:none;width:100%;letter-spacing:.2px;-webkit-tap-highlight-color:transparent;user-select:none;position:relative;overflow:hidden}
+.btn:active{transform:scale(.94)}
+.btn-primary{background:linear-gradient(145deg,var(--primary),var(--primary-dark));color:white;box-shadow:0 4px 16px var(--primary-glow)}
+.btn-primary:active{box-shadow:0 2px 8px var(--primary-glow)}
+.btn-success{background:linear-gradient(145deg,#059669,#047857);color:white;box-shadow:0 4px 16px rgba(5,150,105,.3)}
+.btn-whatsapp{background:linear-gradient(145deg,#25D366,#1da851);color:white;box-shadow:0 4px 16px rgba(37,211,102,.3)}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text-2)}.btn-outline:active{background:var(--surface);border-color:var(--border-2)}
+.btn-danger{background:linear-gradient(145deg,#ef4444,#dc2626);color:white;box-shadow:0 4px 16px rgba(239,68,68,.3)}
+.btn-sm{padding:8px 16px;font-size:12px;width:auto;border-radius:var(--radius-xs)}
+.btn-block{width:100%}
+
+/* ===== FORM ===== */
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:11px;font-weight:700;color:var(--text-2);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.form-control{width:100%;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;color:var(--text);background:var(--surface);transition:all .3s ease;-webkit-appearance:none;font-family:inherit;font-weight:500}
+.form-control:focus{outline:none;border-color:var(--primary);background:white;box-shadow:0 0 0 4px var(--primary-glow)}
+.form-control::placeholder{color:var(--text-3);font-weight:400}
+textarea.form-control{resize:vertical;min-height:100px}
+select.form-control{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='%2394a3b8' d='M7 9L3 5h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px;appearance:none}
+
+/* ===== LEAD LIST ===== */
+.lead-item{display:flex;align-items:center;gap:16px;padding:16px 6px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;margin:0 -6px;padding-left:6px;padding-right:6px;border-radius:var(--radius-sm)}
+.lead-item:active{background:var(--surface);transform:scale(.99)}.lead-item:last-child{border-bottom:none}
+.lead-avatar{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:white;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .2s}.lead-item:active .lead-avatar{transform:scale(.95)}
+.lead-info{flex:1;min-width:0}.lead-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px;letter-spacing:-.2px}.lead-phone{font-size:13px;color:var(--text-2);font-weight:500}.lead-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+
+/* ===== BADGES ===== */
+.badge{font-size:9px;font-weight:700;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:.6px;display:inline-block;border:1px solid transparent}
+.badge-new{background:#eef2ff;color:#1d4ed8;border-color:#c7d2fe}.badge-contacted{background:#fffbeb;color:#d97706;border-color:#fde68a}.badge-qualified{background:#ecfdf5;color:#059669;border-color:#a7f3d0}.badge-proposal{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}.badge-negotiation{background:#fdf2f8;color:#db2777;border-color:#fbcfe8}.badge-converted{background:#ecfdf5;color:#059669;border-color:#a7f3d0;font-weight:800}.badge-lost{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+
+/* ===== SEARCH ===== */
+.search-box{display:flex;gap:10px;margin-bottom:16px}
+.search-box input{flex:1;background:var(--surface);border-color:transparent}
+.search-box input:focus{background:white}
+.search-box .btn{width:auto;padding:14px 20px;flex-shrink:0}
+
+/* ===== DETAIL ROWS ===== */
+.detail-row{display:flex;padding:14px 0;border-bottom:1px solid var(--border);align-items:flex-start}.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:10px;color:var(--text-3);font-weight:700;width:80px;flex-shrink:0;text-transform:uppercase;letter-spacing:.6px;padding-top:3px}
+.detail-value{font-size:14px;color:var(--text);word-break:break-word;font-weight:600;line-height:1.5}
+
+/* ===== HISTORY ===== */
+.history-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.history-dot{width:12px;height:12px;border-radius:50%;background:var(--primary);margin-top:5px;flex-shrink:0;border:3px solid #dbeafe;box-shadow:0 0 0 2px var(--primary-light)}
+.history-content{flex:1}.history-action{font-size:14px;font-weight:700;color:var(--text)}.history-note{font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.5}.history-date{font-size:11px;color:var(--text-3);margin-top:4px;font-weight:500}
+
+/* ===== FILTER CHIPS ===== */
+.filter-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:0;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-chip{padding:8px 18px;border-radius:24px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:white;color:var(--text-2);cursor:pointer;white-space:nowrap;transition:all .25s cubic-bezier(.34,1.56,.64,1);flex-shrink:0}
+.filter-chip:active{transform:scale(.94)}
+.filter-chip.active{background:var(--primary);color:white;border-color:var(--primary);box-shadow:0 4px 12px var(--primary-glow);transform:scale(1.04)}
+
+/* ===== MODAL (iOS Sheet) ===== */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);z-index:300;display:flex;align-items:flex-end;animation:fadeIn .3s ease;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal{background:white;border-radius:var(--radius) var(--radius) 0 0;padding:24px 20px 32px;width:100%;max-height:90vh;overflow-y:auto;animation:sheetUp .5s cubic-bezier(.22,1,.36,1)}
+.modal .drag-handle{display:block;width:40px;height:5px;background:var(--border-2);border-radius:3px;margin:-12px auto 18px;flex-shrink:0}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.modal-header h2{font-size:22px;font-weight:800;line-height:1.3;padding-right:12px;letter-spacing:-.5px}
+.close-btn{width:36px;height:36px;border-radius:50%;border:none;background:var(--surface);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0;transition:all .2s}
+.close-btn:active{background:var(--border);transform:scale(.9)}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-3)}.empty-state .icon{font-size:56px;margin-bottom:14px;opacity:.5}.empty-state h3{font-size:18px;color:var(--text-2);margin-bottom:6px;font-weight:700}.empty-state p{font-size:14px;line-height:1.5}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:calc(var(--nav-height) + 20px);left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:white;padding:14px 24px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;z-index:500;animation:toastUp .5s cubic-bezier(.22,1,.36,1);box-shadow:var(--shadow-lg);max-width:88%;text-align:center;letter-spacing:.2px;border:1px solid rgba(255,255,255,.1)}
+.toast.success{background:rgba(5,150,105,.92)}.toast.error{background:rgba(239,68,68,.92)}
+
+/* ===== QUICK ACTIONS ===== */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quick-action{background:var(--card-bg);border-radius:var(--radius);padding:20px 14px;box-shadow:var(--shadow-sm);text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.6);transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.quick-action:active{transform:scale(.92);box-shadow:var(--shadow)}
+.quick-action .icon{font-size:32px;margin-bottom:10px;display:block;transition:transform .3s}.quick-action:active .icon{transform:scale(1.15)}
+.quick-action .label{font-size:12px;font-weight:700;color:var(--text-2);letter-spacing:.2px}
+
+/* ===== RECENT LEADS ===== */
+.recent-lead-item{display:flex;align-items:center;gap:14px;padding:12px 6px;margin:0 -6px;cursor:pointer;border-radius:var(--radius-sm);transition:all .2s}
+.recent-lead-item:active{background:var(--surface)}
+.recent-lead-item .avatar{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:white;flex-shrink:0;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+
+/* ===== WHATSAPP BOX ===== */
+.whatsapp-number{background:linear-gradient(145deg,#e8f5e9,#f0fdf4);border:2px dashed #25D366;border-radius:var(--radius);padding:22px;text-align:center;margin-bottom:16px}
+.whatsapp-number .number{font-size:26px;font-weight:900;color:#075e54;letter-spacing:.5px;word-break:break-all}
+.whatsapp-number .hint{font-size:12px;color:var(--text-3);margin-top:8px;font-weight:500}
+
+/* ===== TAB BAR ===== */
+.tab-bar{display:flex;margin-bottom:18px;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;padding:4px;gap:4px}
+.tab-btn{flex:1;padding:10px 8px;border:none;background:transparent;font-size:12px;font-weight:600;color:var(--text-3);cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);border-radius:var(--radius-xs);letter-spacing:.3px}
+.tab-btn.active{background:white;color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* ===== CONFIRM DIALOG ===== */
+.confirm-dialog{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:400;display:flex;align-items:center;justify-content:center;padding:28px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.confirm-box{background:white;border-radius:var(--radius);padding:32px 24px 20px;max-width:310px;width:100%;text-align:center;animation:popIn .4s cubic-bezier(.22,1,.36,1);box-shadow:var(--shadow-lg)}
+@keyframes popIn{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.confirm-box h3{font-size:20px;margin-bottom:8px;font-weight:800}.confirm-box p{font-size:13px;color:var(--text-2);margin-bottom:28px;line-height:1.6}.confirm-actions{display:flex;gap:12px}.confirm-actions .btn{flex:1;border-radius:var(--radius-xs);padding:12px}
+
+/* ===== KEYFRAMES ===== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes toastUp{from{opacity:0;transform:translateX(-50%)translateY(24px) scale(.9)}to{opacity:1;transform:translateX(-50%)translateY(0) scale(1)}}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:4px}
+
+/* ===== FOOTER ===== */
+.footer{text-align:center;padding:28px 20px 80px;font-size:10px;color:var(--text-3);line-height:1.8;letter-spacing:.2px}
+.footer .brand{font-weight:700;color:var(--primary)}.footer .warn{color:var(--danger);font-weight:700}
+
+/* ===== MISC ===== */
+::selection{background:var(--primary-light);color:var(--primary)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-logo">
+    <img src="img/logo.png" alt="Ray Services" style="height:36px;width:auto" onerror="this.style.display='none'">
+    <h1>Ray Services</h1>
+  </div>
+  <p>Lead Management System</p>
+</header>
+
+<div id="page-dashboard" class="page active">
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="icon">📋</div><div class="value" id="statTotal">0</div><div class="label">Total Leads</div></div>
+    <div class="stat-card yellow"><div class="icon">🆕</div><div class="value" id="statNew">0</div><div class="label">New Leads</div></div>
+    <div class="stat-card green"><div class="icon">✅</div><div class="value" id="statConverted">0</div><div class="label">Converted</div></div>
+    <div class="stat-card red"><div class="icon">📅</div><div class="value" id="statFollowup">0</div><div class="label">Follow-up Today</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Quick Actions</h3></div>
+    <div class="quick-actions">
+      <button class="quick-action" onclick="showPage('add')"><div class="icon">➕</div><div class="label">Add Lead</div></button>
+      <button class="quick-action" onclick="showPage('leads')"><div class="icon">📋</div><div class="label">View Leads</div></button>
+      <button class="quick-action" onclick="showPage('whatsapp')"><div class="icon">💬</div><div class="label">WhatsApp</div></button>
+      <button class="quick-action" onclick="exportCSV()"><div class="icon">📤</div><div class="label">Export CSV</div></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Recent Leads</h3></div>
+    <div id="recentLeads"><div class="empty-state"><p>No leads yet</p></div></div>
+  </div>
+</div>
+
+<div id="page-add" class="page">
+  <div class="card">
+    <div class="card-header"><h3>Add New Lead</h3></div>
+    <form id="leadForm" autocomplete="off">
+      <div class="form-group"><label>Full Name *</label><input class="form-control" id="fName" placeholder="Enter full name" required></div>
+      <div class="form-group"><label>Phone Number *</label><input class="form-control" id="fPhone" type="tel" placeholder="Enter phone number" required></div>
+      <div class="form-group"><label>Email</label><input class="form-control" id="fEmail" type="email" placeholder="Enter email address"></div>
+      <div class="form-group"><label>Source</label>
+        <select class="form-control" id="fSource">
+          <option value="WhatsApp">WhatsApp</option><option value="Website">Website</option><option value="Facebook">Facebook</option>
+          <option value="Instagram">Instagram</option><option value="Referral">Referral</option><option value="Walk-in">Walk-in</option>
+          <option value="Call">Call</option><option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select class="form-control" id="fStatus">
+          <option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option>
+          <option value="proposal">Proposal</option><option value="negotiation">Negotiation</option><option value="converted">Converted</option>
+          <option value="lost">Lost</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Budget (₹)</label><input class="form-control" id="fBudget" type="text" placeholder="e.g. 50000"></div>
+      <div class="form-group"><label>Location</label><input class="form-control" id="fLocation" placeholder="Enter city / area"></div>
+      <div class="form-group"><label>Assigned To</label><input class="form-control" id="fAssigned" placeholder="Team member name"></div>
+      <div class="form-group"><label>Follow-up Date</label><input class="form-control" id="fFollowup" type="date"></div>
+      <div class="form-group"><label>Notes</label><textarea class="form-control" id="fNotes" placeholder="Add notes about this lead"></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit">Save Lead</button>
+    </form>
+  </div>
+</div>
+
+<div id="page-leads" class="page">
+  <div class="search-box">
+    <input class="form-control" id="searchInput" placeholder="Search leads..." oninput="renderLeads()">
+    <button class="btn btn-primary" onclick="showPage('add')">+ Add</button>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+  <div id="leadsList"></div>
+</div>
+
+<div id="page-whatsapp" class="page">
+  <div class="card">
+    <div class="card-header"><h3>WhatsApp Business API</h3></div>
+    <div id="waApiStatus" style="padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:600;background:#fef3c7;color:#d97706">⚙️ WhatsApp API not configured. Go to Settings to set up.</div>
+    <div class="whatsapp-number">
+      <div style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Your WhatsApp Business Number:</div>
+      <div class="number" id="waDisplayNumber">+91 77469 69000</div>
+      <div class="hint">Customers can send "Lead: Name, Phone, Message" to auto-create leads</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <button class="btn btn-whatsapp" onclick="shareWhatsApp()"><span>💬 Share Leads</span></button>
+      <button class="btn btn-outline" onclick="document.getElementById('waInput').classList.toggle('hidden')"><span>📥 Manual Feed</span></button>
+    </div>
+    <div id="waInput" class="hidden">
+      <div class="form-group"><label>Paste WhatsApp Message</label><textarea class="form-control" id="waMessage" placeholder="Format: Lead: John, 9876543210, Interested in service" rows="3"></textarea></div>
+      <button class="btn btn-success btn-block" onclick="addFromWhatsApp()">Parse & Add Lead</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--gray-200);margin:16px 0">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:8px">Send Message via API</h3>
+    <div class="form-group"><label>To (Phone Number)</label><input class="form-control" id="waSendPhone" type="tel" placeholder="91xxxxxxxxxx"></div>
+    <div class="form-group"><label>Message</label><textarea class="form-control" id="waSendMsg" placeholder="Type your message..." rows="2"></textarea></div>
+    <button class="btn btn-whatsapp btn-block" onclick="sendWAMessage()">Send via WhatsApp API</button>
+    <hr style="border:none;border-top:1px solid var(--gray-200);margin:16px 0">
+    <div class="form-group"><label>Select Lead to Share (via wa.me link)</label><select class="form-control" id="waLeadSelect"></select></div>
+    <button class="btn btn-outline btn-block" onclick="shareSingleLead()">Share via WhatsApp Link</button>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Incoming WhatsApp Messages</h3></div>
+    <div id="waMessagesList"><div class="empty-state" style="padding:20px"><p>No messages received yet</p></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>WhatsApp Leads (Auto-Created)</h3></div>
+    <div id="waLeadsList"><div class="empty-state" style="padding:20px"><p>No WhatsApp leads yet</p></div></div>
+  </div>
+</div>
+
+<div id="page-settings" class="page">
+  <div class="card">
+    <div class="card-header"><h3>Business Settings</h3></div>
+    <div class="form-group"><label>Business Name</label><input class="form-control" id="settingsBizName" value="Ray Services"></div>
+    <div class="form-group"><label>Server URL (for API)</label><input class="form-control" id="settingsServerUrl" placeholder="http://your-server:3000"></div>
+    <div class="form-group"><label>Your WhatsApp Number (with country code)</label><input class="form-control" id="settingsWA" type="tel" placeholder="917746969000"></div>
+    <div class="form-group"><label>Auto-create leads from WhatsApp</label><select class="form-control" id="settingsAutoWA"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <div class="form-group"><label>Auto-reply Message</label><textarea class="form-control" id="settingsWelcomeMsg" placeholder="Thank you for contacting Ray Services!" rows="2">Thank you for contacting Ray Services! We have received your message and will get back to you shortly.</textarea></div>
+    <button class="btn btn-primary btn-block" onclick="saveSettings()">Save Settings</button>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>WhatsApp Business API Setup</h3></div>
+    <div class="form-group"><label>Phone Number ID</label><input class="form-control" id="settingsWAId" placeholder="From Meta Developer Console"></div>
+    <div class="form-group"><label>Business Account ID</label><input class="form-control" id="settingsWBId" placeholder="From Meta Business Account"></div>
+    <div class="form-group"><label>Access Token (Permanent)</label><input class="form-control" id="settingsWAToken" type="password" placeholder="Paste your permanent access token"></div>
+    <div class="form-group"><label>Verify Token</label><input class="form-control" id="settingsWAVerify" value="ray_services_verify_2026"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-primary btn-sm" onclick="saveWASettings()" style="flex:1">Save API Config</button>
+      <button class="btn btn-outline btn-sm" onclick="testWAConnection()" style="flex:1">Test Connection</button>
+    </div>
+  </div>
+  <div class="card" id="webhookStatusCard">
+    <div class="card-header"><h3>Webhook Status</h3></div>
+    <div id="webhookStatus"><p style="font-size:13px;color:var(--gray-500)">Loading...</p></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Data Management</h3></div>
+    <button class="btn btn-success btn-block" style="margin-bottom:8px" onclick="exportCSV()">📤 Export All Leads (CSV)</button>
+    <button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="exportJSON()">💾 Backup Data (JSON)</button>
+    <button class="btn btn-outline btn-block" style="margin-bottom:8px" onclick="document.getElementById('importFile').click()">📥 Restore Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn btn-danger btn-block" onclick="confirmClear()">🗑️ Clear All Data</button>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>About</h3></div>
+    <p style="font-size:13px;color:var(--gray-500)">Ray Services Lead Management System v2.0</p>
+    <p style="font-size:12px;color:var(--gray-400);margin-top:4px">WhatsApp Business API Integrated | <span id="serverStatus">Offline</span></p>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-item" onclick="showPage('leads')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Leads</span>
+  </button>
+  <button class="nav-item" onclick="showPage('add')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Add</span>
+  </button>
+  <button class="nav-item" onclick="showPage('whatsapp')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span>WhatsApp</span>
+  </button>
+  <button class="nav-item" onclick="showPage('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+<script>
+const API = (localStorage.getItem('ray_server_url') || 'http://localhost:3000') + '/api';
+let cachedLeads = [];
+let cachedSettings = {};
+
+async function api(path, opts = {}) {
+  try {
+    const res = await fetch(API + path, {
+      headers: { "Content-Type": "application/json", ...opts.headers },
+      ...opts
+    });
+    return await res.json();
+  } catch (e) {
+    return { success: false, error: "Server unreachable" };
+  }
+}
+
+function escapeHtml(t) { const d = document.createElement('div'); d.appendChild(document.createTextNode(t)); return d.innerHTML; }
+function formatDate(d) { if (!d) return '—'; const dt = new Date(d + 'T00:00:00'); return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function formatDateTime(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast' + (type ? ' ' + type : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2500); }
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[['dashboard', 'leads', 'add', 'whatsapp', 'settings'].indexOf(name)].classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'leads') loadLeads();
+  if (name === 'whatsapp') loadWAPage();
+  if (name === 'settings') loadSettings();
+}
+
+// === DASHBOARD ===
+async function loadDashboard() {
+  const s = await api("/leads/stats");
+  if (s.success) {
+    document.getElementById('statTotal').textContent = s.data.total;
+    document.getElementById('statNew').textContent = s.data.new;
+    document.getElementById('statConverted').textContent = s.data.converted;
+    document.getElementById('statFollowup').textContent = s.data.followup;
+  }
+  const leadsRes = await api("/leads?limit=5");
+  const leads = leadsRes.success ? leadsRes.data : [];
+  const c = document.getElementById('recentLeads');
+  if (leads.length === 0) { c.innerHTML = '<div class="empty-state"><p>No leads yet. Add your first lead!</p></div>'; return; }
+  const colors = ['#1a56db', '#059669', '#d97706', '#7c3aed', '#dc2626'];
+  c.innerHTML = leads.map((l, i) => {
+    const initial = l.name.charAt(0).toUpperCase();
+    return '<div class="recent-lead-item" onclick="viewLead(\'' + l.id + '\')"><div class="avatar" style="background:' + colors[i % colors.length] + '">' + initial + '</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + escapeHtml(l.name) + '</div><div style="font-size:11px;color:var(--gray-500)">' + l.phone + ' &middot; ' + l.source + '</div></div><span class="badge badge-' + l.status + '">' + l.status + '</span></div>';
+  }).join('');
+}
+
+// === LEADS ===
+async function loadLeads() {
+  const search = document.getElementById('searchInput').value;
+  const active = document.querySelector('#filterBar .filter-chip.active');
+  const filter = active ? active.dataset.filter : 'all';
+  let url = "/leads?";
+  if (filter !== 'all') url += "status=" + filter + "&";
+  if (search) url += "search=" + encodeURIComponent(search) + "&";
+  const res = await api(url);
+  const leads = res.success ? res.data : [];
+  const c = document.getElementById('leadsList');
+  if (leads.length === 0) { c.innerHTML = '<div class="empty-state"><div class="icon">📭</div><h3>No Leads Found</h3><p>Try a different search or add new leads</p></div>'; return; }
+  const colors = ['#1a56db', '#059669', '#d97706', '#7c3aed', '#dc2626', '#db2777', '#0891b2'];
+  c.innerHTML = leads.map((l, i) => {
+    const initial = l.name.charAt(0).toUpperCase();
+    return '<div class="lead-item" onclick="viewLead(\'' + l.id + '\')"><div class="lead-avatar" style="background:' + colors[i % colors.length] + '">' + initial + '</div><div class="lead-info"><div class="lead-name">' + escapeHtml(l.name) + '</div><div class="lead-phone">' + l.phone + (l.location ? ' &middot; ' + escapeHtml(l.location) : '') + '</div><div class="lead-meta"><span class="badge badge-' + l.status + '">' + l.status + '</span><span style="font-size:10px;color:var(--gray-400)">' + l.source + '</span></div></div><div style="font-size:10px;color:var(--gray-400);text-align:right;flex-shrink:0"><div>' + formatDate(l.followUpDate) + '</div><div style="margin-top:2px">₹' + (l.budget || '—') + '</div></div></div>';
+  }).join('');
+}
+
+function renderFilterBar() {
+  const s = ['all', 'new', 'contacted', 'qualified', 'proposal', 'negotiation', 'converted', 'lost'];
+  const l = ['All', 'New', 'Contacted', 'Qualified', 'Proposal', 'Negotiation', 'Converted', 'Lost'];
+  document.getElementById('filterBar').innerHTML = s.map((s, i) => '<button class="filter-chip ' + (s === 'all' ? 'active' : '') + '" data-filter="' + s + '" onclick="setFilter(this)">' + l[i] + '</button>').join('');
+}
+function setFilter(el) { document.querySelectorAll('#filterBar .filter-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); loadLeads(); }
+
+// === ADD LEAD ===
+document.getElementById('leadForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('fName').value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    email: document.getElementById('fEmail').value.trim(),
+    source: document.getElementById('fSource').value,
+    status: document.getElementById('fStatus').value,
+    budget: document.getElementById('fBudget').value.trim(),
+    location: document.getElementById('fLocation').value.trim(),
+    assignedTo: document.getElementById('fAssigned').value.trim(),
+    followUpDate: document.getElementById('fFollowup').value,
+    notes: document.getElementById('fNotes').value.trim()
+  };
+  const res = await api("/leads", { method: "POST", body: JSON.stringify(data) });
+  if (res.success) { this.reset(); toast('Lead added successfully!', 'success'); showPage('leads'); } else { toast(res.error || 'Error adding lead', 'error'); }
+});
+
+// === LEAD DETAIL ===
+async function viewLead(id) {
+  const res = await api("/leads/" + id);
+  if (!res.success) { toast('Lead not found', 'error'); return; }
+  const lead = res.data;
+  const history = lead.history || [];
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  const statusList = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'converted', 'lost'];
+  const statusBtns = statusList.map(s => '<button class="btn btn-sm ' + (s === lead.status ? 'btn-primary' : 'btn-outline') + '" onclick="changeStatus(\'' + lead.id + '\',\'' + s + '\');this.closest(\'.overlay\').remove()" style="flex:1">' + s + '</button>').join('');
+  const historyHtml = history.map(h => '<div class="history-item"><div class="history-dot"></div><div class="history-content"><div class="history-action">' + h.action + '</div>' + (h.note ? '<div class="history-note">' + escapeHtml(h.note) + '</div>' : '') + '<div class="history-date">' + formatDateTime(h.date) + '</div></div></div>').join('') || '<div style="font-size:13px;color:var(--gray-400);padding:8px 0">No activity yet</div>';
+  overlay.innerHTML = '<div class="modal"><div class="modal-header"><h2>' + escapeHtml(lead.name) + '</h2><button class="close-btn" onclick="this.closest(\'.overlay\').remove()">✕</button></div><div class="tab-bar"><button class="tab-btn active" onclick="switchTab(this,\'detailTab\',\'detailContent\')">Details</button><button class="tab-btn" onclick="switchTab(this,\'detailTab\',\'historyContent\')">Activity</button><button class="tab-btn" onclick="switchTab(this,\'detailTab\',\'editContent\')">Edit</button></div><div id="detailContent"><div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value"><a href="tel:' + lead.phone + '" style="color:var(--primary);text-decoration:none">' + lead.phone + '</a> <a href="https://wa.me/' + lead.phone.replace(/[^0-9]/g, '') + '" target="_blank" style="color:#25D366;text-decoration:none;font-size:12px">💬</a></span></div><div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">' + (lead.email || '—') + '</span></div><div class="detail-row"><span class="detail-label">Source</span><span class="detail-value">' + lead.source + '</span></div><div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge badge-' + lead.status + '">' + lead.status + '</span></span></div><div class="detail-row"><span class="detail-label">Budget</span><span class="detail-value">₹' + (lead.budget || '—') + '</span></div><div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">' + (lead.location || '—') + '</span></div><div class="detail-row"><span class="detail-label">Assigned</span><span class="detail-value">' + (lead.assignedTo || '—') + '</span></div><div class="detail-row"><span class="detail-label">Follow-up</span><span class="detail-value">' + formatDate(lead.followUpDate) + '</span></div><div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value">' + (lead.notes || '—') + '</span></div><div class="detail-row"><span class="detail-label">Created</span><span class="detail-value">' + formatDateTime(lead.createdAt) + '</span></div><div style="margin-top:12px"><div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Quick Status</div><div style="display:flex;gap:4px;flex-wrap:wrap">' + statusBtns + '</div></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-whatsapp btn-sm" onclick="shareLeadWhatsApp(\'' + lead.id + '\');this.closest(\'.overlay\').remove()" style="flex:1">💬 Share WA</button><button class="btn btn-danger btn-sm" onclick="confirmDeleteLead(\'' + lead.id + '\')" style="flex:1">🗑️ Delete</button></div></div><div id="historyContent" class="hidden"><div style="margin-bottom:10px"><textarea class="form-control" id="historyNoteInput" placeholder="Add a note about this lead..." rows="2"></textarea><button class="btn btn-primary btn-sm btn-block" style="margin-top:6px" onclick="addHistoryNote(\'' + lead.id + '\')">Add Note</button></div>' + historyHtml + '</div><div id="editContent" class="hidden"><form id="editForm" onsubmit="saveEditLead(\'' + lead.id + '\');return false"><div class="form-group"><label>Name</label><input class="form-control" id="eName" value="' + escapeHtml(lead.name) + '" required></div><div class="form-group"><label>Phone</label><input class="form-control" id="ePhone" value="' + lead.phone + '" required></div><div class="form-group"><label>Email</label><input class="form-control" id="eEmail" value="' + (lead.email || '') + '"></div><div class="form-group"><label>Source</label><select class="form-control" id="eSource">' + ['WhatsApp', 'Website', 'Facebook', 'Instagram', 'Referral', 'Walk-in', 'Call', 'Other'].map(s => '<option ' + (s === lead.source ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div><div class="form-group"><label>Status</label><select class="form-control" id="eStatus">' + statusList.map(s => '<option ' + (s === lead.status ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div><div class="form-group"><label>Budget (₹)</label><input class="form-control" id="eBudget" value="' + (lead.budget || '') + '"></div><div class="form-group"><label>Location</label><input class="form-control" id="eLocation" value="' + escapeHtml(lead.location || '') + '"></div><div class="form-group"><label>Assigned To</label><input class="form-control" id="eAssigned" value="' + escapeHtml(lead.assignedTo || '') + '"></div><div class="form-group"><label>Follow-up Date</label><input class="form-control" id="eFollowup" type="date" value="' + (lead.followUpDate || '') + '"></div><div class="form-group"><label>Notes</label><textarea class="form-control" id="eNotes">' + escapeHtml(lead.notes || '') + '</textarea></div><button class="btn btn-primary btn-block" type="submit">Save Changes</button></form></div></div>';
+  document.body.appendChild(overlay);
+}
+
+function switchTab(btn, group, id) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('#detailContent,#historyContent,#editContent').forEach(c => c.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+
+async function changeStatus(id, status) {
+  await api("/leads/" + id, { method: "PUT", body: JSON.stringify({ status }) });
+  toast('Status changed to ' + status, 'success');
+}
+async function addHistoryNote(id) {
+  const note = document.getElementById('historyNoteInput').value.trim();
+  if (!note) { toast('Please enter a note', 'error'); return; }
+  await api("/leads/" + id + "/history", { method: "POST", body: JSON.stringify({ action: 'Note Added', note }) });
+  document.getElementById('historyNoteInput').value = '';
+  toast('Note added!', 'success');
+  document.querySelector('.overlay')?.remove();
+  viewLead(id);
+}
+async function saveEditLead(id) {
+  const updates = {
+    name: document.getElementById('eName').value.trim(), phone: document.getElementById('ePhone').value.trim(),
+    email: document.getElementById('eEmail').value.trim(), source: document.getElementById('eSource').value,
+    status: document.getElementById('eStatus').value, budget: document.getElementById('eBudget').value.trim(),
+    location: document.getElementById('eLocation').value.trim(), assignedTo: document.getElementById('eAssigned').value.trim(),
+    followUpDate: document.getElementById('eFollowup').value, notes: document.getElementById('eNotes').value.trim()
+  };
+  await api("/leads/" + id, { method: "PUT", body: JSON.stringify(updates) });
+  toast('Lead updated!', 'success');
+  document.querySelector('.overlay')?.remove();
+}
+async function confirmDeleteLead(id) {
+  const div = document.createElement('div'); div.className = 'confirm-dialog';
+  div.innerHTML = '<div class="confirm-box"><h3>Delete Lead?</h3><p>This action cannot be undone.</p><div class="confirm-actions"><button class="btn btn-outline" onclick="this.closest(\'.confirm-dialog\').remove()">Cancel</button><button class="btn btn-danger" onclick="deleteLead(\'' + id + '\')">Delete</button></div></div>';
+  document.body.appendChild(div);
+}
+async function deleteLead(id) {
+  await api("/leads/" + id, { method: "DELETE" });
+  document.querySelector('.confirm-dialog')?.remove();
+  document.querySelector('.overlay')?.remove();
+  toast('Lead deleted', 'success');
+}
+function confirmClear() {
+  const div = document.createElement('div'); div.className = 'confirm-dialog';
+  div.innerHTML = '<div class="confirm-box"><h3>Clear All Data?</h3><p>This will permanently delete all leads.</p><div class="confirm-actions"><button class="btn btn-outline" onclick="this.closest(\'.confirm-dialog\').remove()">Cancel</button><button class="btn btn-danger" onclick="clearAllData()">Clear All</button></div></div>';
+  document.body.appendChild(div);
+}
+async function clearAllData() {
+  const leadsRes = await api("/leads");
+  if (leadsRes.success) {
+    for (const l of leadsRes.data) { await api("/leads/" + l.id, { method: "DELETE" }); }
+  }
+  document.querySelector('.confirm-dialog')?.remove();
+  toast('All data cleared', 'success');
+  showPage('dashboard');
+}
+
+// === WHATSAPP PAGE ===
+async function loadWAPage() {
+  const s = await api("/settings");
+  if (s.success) {
+    const waNum = s.data.whatsapp_number || '917746969000';
+    document.getElementById('waDisplayNumber').textContent = '+91 ' + waNum.slice(-10).replace(/(\d{5})(\d{5})/, '$1 $2');
+    const phoneId = s.data.whatsapp_phone_number_id;
+    const token = s.data.whatsapp_access_token;
+    const statusEl = document.getElementById('waApiStatus');
+    if (phoneId && token) {
+      statusEl.innerHTML = '✅ WhatsApp Business API is configured';
+      statusEl.style.background = '#d1fae5';
+      statusEl.style.color = '#059669';
+    } else {
+      statusEl.innerHTML = '⚙️ WhatsApp API not configured. Go to Settings to set up.';
+      statusEl.style.background = '#fef3c7';
+      statusEl.style.color = '#d97706';
+    }
+  }
+  const msgsRes = await api("/whatsapp/messages");
+  const msgs = msgsRes.success ? msgsRes.data : [];
+  const mc = document.getElementById('waMessagesList');
+  if (msgs.length === 0) { mc.innerHTML = '<div class="empty-state" style="padding:20px"><p>No messages received yet</p></div>'; } else {
+    mc.innerHTML = msgs.slice(0, 20).map(m => '<div class="lead-item"><div style="font-size:18px">📩</div><div class="lead-info"><div class="lead-name">' + (m.from_name || m.from_number) + '</div><div class="lead-phone">' + (m.body || '').slice(0, 60) + '</div></div><span style="font-size:10px;color:var(--gray-400)">' + formatDateTime(m.received_at) + '</span></div>').join('');
+  }
+  const waLeadsRes = await api("/leads?from_whatsapp=true");
+  const waLeads = waLeadsRes.success ? waLeadsRes.data : [];
+  const wc = document.getElementById('waLeadsList');
+  if (waLeads.length === 0) { wc.innerHTML = '<div class="empty-state" style="padding:20px"><p>No WhatsApp leads yet</p></div>'; } else {
+    wc.innerHTML = waLeads.slice(0, 10).map(l => '<div class="lead-item" onclick="viewLead(\'' + l.id + '\')"><div style="font-size:20px">💬</div><div class="lead-info"><div class="lead-name">' + escapeHtml(l.name) + '</div><div class="lead-phone">' + l.phone + '</div></div><span class="badge badge-' + l.status + '">' + l.status + '</span></div>').join('');
+  }
+  const leadsRes = await api("/leads");
+  const leads = leadsRes.success ? leadsRes.data : [];
+  document.getElementById('waLeadSelect').innerHTML = '<option value="">-- Select Lead --</option>' + leads.map(l => '<option value="' + l.id + '">' + escapeHtml(l.name) + ' - ' + l.phone + '</option>').join('');
+}
+
+async function sendWAMessage() {
+  const to = document.getElementById('waSendPhone').value.trim();
+  const msg = document.getElementById('waSendMsg').value.trim();
+  if (!to || !msg) { toast('Enter phone and message', 'error'); return; }
+  const res = await api("/whatsapp/send", { method: "POST", body: JSON.stringify({ to, message: msg }) });
+  if (res.success) { toast('Message sent via WhatsApp API!', 'success'); document.getElementById('waSendMsg').value = ''; } else { toast(res.error || 'Failed to send', 'error'); }
+}
+
+function addFromWhatsApp() {
+  const msg = document.getElementById('waMessage').value.trim();
+  if (!msg) { toast('Please paste a WhatsApp message', 'error'); return; }
+  let name = '', phone = '', notes = '';
+  let clean = msg.replace(/^[Ll][Ee][Aa][Dd]\s*[:;\-]\s*/i, '');
+  if (clean.includes(',')) { const parts = clean.split(',').map(s => s.trim()); name = parts[0] || ''; phone = parts[1] ? parts[1].replace(/[\s\-\(\)]/g, '') : ''; notes = parts.slice(2).join(', '); } else { const words = clean.split(/\s+/); name = words.slice(0, 2).join(' '); phone = words.slice(2).join('').replace(/[\s\-\(\)]/g, ''); }
+  if (!name || !phone) { toast('Could not parse. Use format: Name, Phone, Notes', 'error'); return; }
+  api("/leads", { method: "POST", body: JSON.stringify({ name, phone, notes, source: 'WhatsApp', fromWhatsApp: true }) }).then(r => {
+    if (r.success) { document.getElementById('waMessage').value = ''; document.getElementById('waInput').classList.add('hidden'); toast('Lead added from WhatsApp!', 'success'); loadWAPage(); } else { toast(r.error || 'Error', 'error'); }
+  });
+}
+
+function shareSingleLead() {
+  const sel = document.getElementById('waLeadSelect');
+  const id = sel.value;
+  if (!id) { toast('Select a lead to share', 'error'); return; }
+  api("/leads/" + id).then(res => {
+    if (!res.success) return;
+    const l = res.data;
+    const msg = '*Ray Services - Lead Details*%0A%0A*Name:* ' + l.name + '%0A*Phone:* ' + l.phone + '%0A*Email:* ' + (l.email || 'N/A') + '%0A*Status:* ' + l.status + '%0A*Source:* ' + l.source + '%0A*Budget:* ₹' + (l.budget || 'N/A') + '%0A*Location:* ' + (l.location || 'N/A') + '%0A*Notes:* ' + (l.notes || 'N/A') + '%0A%0A_Shared from Ray Services Lead Management_';
+    api("/settings").then(s => {
+      const waNum = (s.success ? s.data.whatsapp_number : '917746969000') || '917746969000';
+      window.open('https://wa.me/' + waNum.replace(/[^0-9]/g, '') + '?text=' + msg, '_blank');
+    });
+  });
+}
+
+async function shareWhatsApp() {
+  const leadsRes = await api("/leads");
+  const leads = leadsRes.success ? leadsRes.data : [];
+  if (leads.length === 0) { toast('No leads to share', 'error'); return; }
+  let msg = '*Ray Services - Lead Report*%0A%0A';
+  leads.slice(0, 10).forEach((l, i) => { msg += (i + 1) + '. *' + l.name + '* - ' + l.phone + ' - ' + l.status + '%0A'; });
+  msg += '%0A_Total: ' + leads.length + ' leads_%0A_Shared from Ray Services Lead Management_';
+  const s = await api("/settings");
+  const waNum = (s.success ? s.data.whatsapp_number : '917746969000') || '917746969000';
+  window.open('https://wa.me/' + waNum.replace(/[^0-9]/g, '') + '?text=' + msg, '_blank');
+}
+
+function shareLeadWhatsApp(id) {
+  api("/leads/" + id).then(res => {
+    if (!res.success) return;
+    const l = res.data;
+    const msg = '*Ray Services - Lead*%0A%0A*Name:* ' + l.name + '%0A*Phone:* ' + l.phone + '%0A*Email:* ' + (l.email || 'N/A') + '%0A*Status:* ' + l.status + '%0A*Source:* ' + l.source + '%0A*Budget:* ₹' + (l.budget || 'N/A') + '%0A*Location:* ' + (l.location || 'N/A') + '%0A*Notes:* ' + (l.notes || 'N/A') + '%0A%0A_Shared from Ray Services_';
+    window.open('https://wa.me/?text=' + msg, '_blank');
+  });
+}
+
+// === SETTINGS ===
+async function loadSettings() {
+  const s = await api("/settings");
+  document.getElementById('settingsServerUrl').value = localStorage.getItem('ray_server_url') || 'http://localhost:3000';
+  if (s.success) {
+    document.getElementById('settingsBizName').value = s.data.business_name || 'Ray Services';
+    document.getElementById('settingsWA').value = s.data.whatsapp_number || '917746969000';
+    document.getElementById('settingsAutoWA').value = s.data.auto_create_lead_from_wa || 'true';
+    document.getElementById('settingsWelcomeMsg').value = s.data.welcome_message || '';
+    document.getElementById('settingsWAId').value = s.data.whatsapp_phone_number_id || '';
+    document.getElementById('settingsWBId').value = s.data.whatsapp_business_account_id || '';
+    document.getElementById('settingsWAToken').value = s.data.whatsapp_access_token || '';
+    document.getElementById('settingsWAVerify').value = s.data.whatsapp_verify_token || 'ray_services_verify_2026';
+    document.getElementById('serverStatus').textContent = '🟢 Online';
+    document.getElementById('serverStatus').style.color = '#059669';
+    const setupDone = s.data.webhook_setup_complete === 'true';
+    document.getElementById('webhookStatus').innerHTML = '<p style="font-size:13px;color:var(--gray-500)">Webhook URL: <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px">' + window.location.origin + '/api/whatsapp/webhook</code></p><p style="font-size:13px;color:var(--gray-500);margin-top:6px">Verify Token: <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px">' + (s.data.whatsapp_verify_token || 'ray_services_verify_2026') + '</code></p><p style="font-size:13px;margin-top:8px;padding:6px 10px;border-radius:6px;background:' + (setupDone ? '#d1fae5' : '#fef3c7') + ';color:' + (setupDone ? '#059669' : '#d97706') + '">' + (setupDone ? '✅ Webhook Verified' : '⏳ Webhook not yet verified. Set this URL in Meta Developer Console.') + '</p>';
+  }
+}
+
+async function saveSettings() {
+  const serverUrl = document.getElementById('settingsServerUrl').value.trim();
+  if (serverUrl) { localStorage.setItem('ray_server_url', serverUrl); }
+  const body = {
+    business_name: document.getElementById('settingsBizName').value.trim(),
+    whatsapp_number: document.getElementById('settingsWA').value.trim(),
+    auto_create_lead_from_wa: document.getElementById('settingsAutoWA').value,
+    welcome_message: document.getElementById('settingsWelcomeMsg').value.trim()
+  };
+  const res = await api("/settings", { method: "PUT", body: JSON.stringify(body) });
+  if (res.success) toast('Settings saved!', 'success');
+  else toast('Error saving settings', 'error');
+}
+
+async function saveWASettings() {
+  const body = {
+    whatsapp_phone_number_id: document.getElementById('settingsWAId').value.trim(),
+    whatsapp_business_account_id: document.getElementById('settingsWBId').value.trim(),
+    whatsapp_access_token: document.getElementById('settingsWAToken').value.trim(),
+    whatsapp_verify_token: document.getElementById('settingsWAVerify').value.trim()
+  };
+  const res = await api("/settings", { method: "PUT", body: JSON.stringify(body) });
+  if (res.success) toast('WhatsApp API settings saved!', 'success');
+  else toast('Error saving API settings', 'error');
+}
+
+async function testWAConnection() {
+  const res = await api("/whatsapp/test", { method: "POST" });
+  if (res.success) toast('WhatsApp API connection successful!', 'success');
+  else toast('Connection failed: ' + (res.error || 'Unknown error'), 'error');
+}
+
+// === EXPORT / IMPORT ===
+async function exportCSV() {
+  const res = await fetch(API + "/export/csv");
+  if (!res.ok) { toast('Export failed', 'error'); return; }
+  const blob = await res.blob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'RayServices_Leads_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click(); toast('CSV exported!', 'success');
+}
+async function exportJSON() {
+  const res = await fetch(API + "/export/backup", { method: "POST" });
+  if (!res.ok) { toast('Backup failed', 'error'); return; }
+  const blob = await res.blob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'RayServices_Backup_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click(); toast('Backup downloaded!', 'success');
+}
+async function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  try {
+    const data = JSON.parse(text);
+    const res = await api("/import/backup", { method: "POST", body: JSON.stringify(data) });
+    if (res.success) { toast('Restored ' + res.message, 'success'); showPage('dashboard'); } else { toast('Import failed', 'error'); }
+  } catch (err) { toast('Invalid backup file', 'error'); }
+  e.target.value = '';
+}
+
+// === NATIVE APP ENHANCEMENTS ===
+// Touch ripple effect
+document.addEventListener('touchstart', function(e) {
+  const target = e.target.closest('.btn, .nav-item, .quick-action, .lead-item, .recent-lead-item, .filter-chip, .stat-card');
+  if (!target) return;
+  const ripple = document.createElement('span');
+  ripple.style.cssText = 'position:absolute;border-radius:50%;background:currentColor;opacity:.12;transform:scale(0);animation:rippleOut .5s ease-out;width:20px;height:20px;margin-left:-10px;margin-top:-10px;left:'+(e.touches[0].clientX - target.getBoundingClientRect().left)+'px;top:'+(e.touches[0].clientY - target.getBoundingClientRect().top)+'px;pointer-events:none';
+  target.style.position = 'relative';
+  target.style.overflow = 'hidden';
+  target.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 500);
+});
+const styleSheet = document.createElement('style');
+styleSheet.textContent = '@keyframes rippleOut{from{transform:scale(0);opacity:.12}to{transform:scale(6);opacity:0}}';
+document.head.appendChild(styleSheet);
+
+// Status bar color for mobile
+const metaTheme = document.createElement('meta');
+metaTheme.name = 'theme-color';
+metaTheme.content = '#1a56db';
+document.head.appendChild(metaTheme);
+
+// Pull-to-refresh detection with native feel
+let touchStartY = 0;
+let touchMoveY = 0;
+let isPulling = false;
+document.addEventListener('touchstart', (e) => {
+  if (window.scrollY <= 0) { touchStartY = e.touches[0].clientY; isPulling = true; }
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!isPulling) return;
+  touchMoveY = e.touches[0].clientY;
+  const pullDist = touchMoveY - touchStartY;
+  if (pullDist > 80) {
+    isPulling = false;
+    const activePage = document.querySelector('.page.active');
+    if (activePage) {
+      const loadFn = activePage.id.replace('page-', 'load') === 'page-dashboard' ? loadDashboard :
+                     activePage.id.replace('page-', 'load') === 'page-leads' ? loadLeads :
+                     activePage.id.replace('page-', 'load') === 'page-whatsapp' ? loadWAPage :
+                     activePage.id.replace('page-', 'load') === 'page-settings' ? loadSettings : null;
+      if (loadFn) { loadFn(); toast('🔄 Refreshed', 'success'); }
+    }
+  }
+}, { passive: true });
+document.addEventListener('touchend', () => { isPulling = false; }, { passive: true });
+
+// Prevent elastic scroll bounce at top
+document.addEventListener('touchmove', (e) => {
+  if (window.scrollY < 0) e.preventDefault();
+}, { passive: false });
+
+// === INIT ===
+renderFilterBar();
+showPage('dashboard');
+</script>
+
+<div class="footer">
+  &copy; 2026 <span class="brand">Ray Services</span> — All Rights Reserved.<br>
+  This system is the exclusive digital property of <span class="brand">Ray Services</span>.<br>
+  <span class="warn">Unauthorized use, reproduction, or distribution is strictly prohibited and will be considered a punishable offense under applicable law.</span>
+</div>
+
+</body>
+</html>

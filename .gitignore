@@ -1,0 +1,29 @@
+# Node
+node_modules/
+npm-debug.log
+
+# Cordova
+platforms/
+plugins/
+*.apk
+*.aab
+
+# Env
+.env
+.env.example
+
+# SQLite
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+backend/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
