@@ -1,0 +1,24 @@
+{
+  "name": "Ray Services - Lead Management",
+  "short_name": "Ray Services",
+  "description": "Lead Management System with WhatsApp Business API integration",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f2f6",
+  "theme_color": "#1a56db",
+  "icons": [
+    {
+      "src": "img/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
